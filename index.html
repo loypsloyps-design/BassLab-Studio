@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101419"><meta name="description" content="Gere frases originais de contrabaixo, estude teoria, tablatura e pratique com áudio.">
+<title>BassLab Studio — Estúdio de Contrabaixo</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+<div class="brand"><div class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div><strong>BASS<span>LAB</span></strong><small>STUDIO</small></div></div>
+<nav aria-label="Navegação" class="nav"><button class="nav-btn active" data-page="studio"><span class="nav-icon">◉</span> Estúdio</button><button class="nav-btn" data-page="library"><span class="nav-icon">◇</span> Biblioteca <span id="favCount" class="nav-count">0</span></button><button class="nav-btn" data-page="theory"><span class="nav-icon">♬</span> Aprender</button><button class="nav-btn" data-page="ear"><span class="nav-icon">◈</span> Ouvido</button></nav>
+<div class="top-right"><span class="live-dot"></span><span>Áudio integrado</span><button class="icon-button" id="helpTop" aria-label="Ajuda" title="Como usar">?</button></div>
+</header>
+<main>
+<section id="studio" class="page">
+<div class="heading"><div><div class="eyebrow"><span class="line"></span> LABORATÓRIO DE FRASES</div><h1>Encontre seu <em>groove.</em></h1><p>Crie, ouça e entenda cada nota no braço do contrabaixo.</p></div><div class="heading-side"><span class="status-pill"><span class="live-dot"></span> Motor de teoria ativo</span><span class="muted small">Frases originais em tempo real</span></div></div>
+<div class="workspace">
+<aside class="panel controls">
+<div class="panel-head"><div><span class="eyebrow muted">GERADOR</span><h2>Configurar frase</h2></div><button class="icon-button" id="reset" title="Restaurar padrões" aria-label="Restaurar padrões">↺</button></div>
+<div class="generate-actions"><button class="primary generate" id="generate"><span aria-hidden="true">✦</span> Gerar nova frase</button><button id="generateMultiple" class="secondary full">Gerar 5 variações</button>
+<div id="variations" class="variations" hidden></div></div>
+<div class="field"><label for="key">Tonalidade</label><select id="key"></select><div id="keyGrid" class="key-grid" aria-label="Atalhos de tonalidade"></div></div>
+<div class="field"><label for="scale">Escala</label><select id="scale"></select></div>
+<div class="field"><label for="level">Nível de dificuldade</label><div id="levelGrid" class="level-grid"></div><span id="levelHint" class="hint"></span></div>
+<div class="field"><label for="style">Estilo de frase</label><select id="style"></select></div>
+<div class="field two"><div><label for="bars">Compassos</label><select id="bars"><option value="1">1 compasso</option><option value="2">2 compassos</option><option value="4">4 compassos</option><option value="8">8 compassos</option></select></div><div><label for="strings">Instrumento</label><select id="strings"><option value="4">4 cordas</option><option value="5">5 cordas</option></select></div></div>
+<div class="field"><label for="progression">Progressão harmônica</label><select id="progression"></select></div>
+<div class="field two"><div><label for="position">Região do braço</label><select id="position"><option value="comfortable">Casas 2–10</option><option value="low">Casas 0–7</option><option value="high">Casas 9–17</option></select></div><div><label for="articulation">Técnica</label><select id="articulation"><option value="auto">Automática</option><option value="clean">Notas limpas</option><option value="slide">Slide</option><option value="legato">Hammer / pull</option><option value="ghost">Ghost notes</option><option value="slap">Slap / pop</option></select></div></div>
+
+</aside>
+<div class="studio-main">
+<section class="panel transport">
+<div class="transport-top"><div><div class="eyebrow accent" id="phraseKind">FRASE ATUAL</div><h2 id="phraseTitle">Ré · Pentatônica maior</h2><div class="phrase-meta" id="phraseMeta"></div></div><div class="actions"><button id="favorite" class="icon-button wide" aria-label="Salvar frase" title="Salvar na biblioteca">♡ <span>Salvar</span></button><button id="exportBtn" class="icon-button wide" aria-label="Exportar tablatura" title="Exportar tablatura">↓ <span>Exportar</span></button></div></div>
+<div class="player-controls"><div class="play-group"><button id="play" class="play-btn" aria-label="Reproduzir">▶</button><button id="stop" class="icon-button stop-btn" aria-label="Parar" title="Parar">■</button><button id="prev" class="icon-button" aria-label="Nota anterior" title="Nota anterior">‹</button><button id="next" class="icon-button" aria-label="Próxima nota" title="Próxima nota">›</button></div><div class="tempo"><label for="bpm"><strong id="bpmValue">96</strong> BPM</label><input type="range" id="bpm" min="40" max="200" step="2" value="96"></div><div class="toggle-wrap"><button class="toggle" id="loop" aria-pressed="true">↻ <span>Loop</span></button><button class="toggle" id="metro" aria-pressed="false">♩ <span>Metrônomo</span></button><button class="toggle" id="backing" aria-pressed="false">≋ <span>Harmonia</span></button></div></div>
+<div class="progress-line"><div id="progressFill"></div></div><div class="player-foot"><span id="timer">0:00 / 0:00</span><span id="playStatus" aria-live="polite">Pronto para tocar</span><span><label for="volume">Volume</label> <input id="volume" type="range" min="0" max="100" value="70" aria-label="Volume"></span></div>
+</section>
+<section class="panel neck-panel">
+<div class="panel-head"><div><h2>Braço do baixo</h2><p>Toque nas casas para ouvir as notas.</p></div><div class="switcher" aria-label="Visualização do braço"><button id="showScale" class="active">Escala</button><button id="showPhrase">Frase</button></div></div>
+<div class="neck-scroll"><div id="fretboard"></div></div>
+<div class="legend"><span><i class="dot root-dot"></i>Tônica</span><span><i class="dot scale-dot"></i>Escala</span><span><i class="dot phrase-dot"></i>Nota da frase</span><span><i class="dot playing-dot"></i>Em execução</span><span id="tuningText"></span></div>
+</section>
+<section class="panel tab-panel">
+<div class="panel-head"><div><h2>Tablatura &amp; ritmo</h2><p>Leia da esquerda para a direita. Clique em uma nota para estudar.</p></div><div class="switcher"><button id="tabMode" class="active">TAB</button><button id="notesMode">Notas</button></div></div>
+<div id="notation" class="notation-scroll"></div>
+<div class="notation-footer"><span><b>/</b> Slide</span><span><b>h</b> Hammer-on</span><span><b>p</b> Pull-off</span><span><b>x</b> Ghost note</span><span><b>S</b> Slap</span><span><b>P</b> Pop</span><span><b>𝄽</b> Pausa</span></div>
+</section>
+<div class="learning-grid"><section class="panel scale-panel"><div class="panel-head"><div><h2>Mapa da escala</h2><p>Entenda os intervalos, não apenas os desenhos.</p></div></div><div id="scaleNotes" class="scale-notes"></div><p id="scaleDesc" class="teaching-copy"></p></section><section class="panel insight-panel"><div class="panel-head"><div><h2>Por que funciona?</h2><p>Análise musical desta frase.</p></div></div><div id="analysis"></div></section></div>
+<section class="panel detail-panel"><div class="panel-head"><div><h2>Estude nota por nota</h2><p>Som, grau, corda, casa e técnica.</p></div><span id="noteNumber" class="status-pill"></span></div><div id="noteDetail" class="note-detail"></div><div id="noteList" class="note-list"></div></section>
+</div></div>
+</section>
+<section id="library" class="page" hidden><div class="heading"><div><div class="eyebrow"><span class="line"></span> SUA COLEÇÃO</div><h1>Biblioteca de <em>frases.</em></h1><p>Revise suas favoritas e o histórico desta sessão.</p></div><button class="primary" data-go="studio">Voltar ao estúdio</button></div><div class="panel"><div class="panel-head"><div><h2>Favoritas</h2><p>Salvas neste navegador.</p></div><span id="libraryCount" class="status-pill"></span></div><div id="favoritesList" class="library-grid"></div></div><div class="panel history-panel"><div class="panel-head"><div><h2>Histórico</h2><p>As últimas frases que você gerou.</p></div></div><div id="historyList" class="library-grid"></div></div></section>
+<section id="theory" class="page" hidden><div class="heading"><div><div class="eyebrow"><span class="line"></span> MÚSICA SEM DECOREBA</div><h1>Entenda a <em>música.</em></h1><p>Construa seu vocabulário no baixo e aprenda a criar suas próprias frases.</p></div></div><div id="theoryContent" class="theory-grid"></div></section>
+<section id="ear" class="page" hidden><div class="heading"><div><div class="eyebrow"><span class="line"></span> TREINAMENTO AUDITIVO</div><h1>Treine seu <em>ouvido.</em></h1><p>Reconheça os graus da escala ouvindo a tônica e uma nota-alvo.</p></div></div><div class="ear-layout"><section class="panel ear-main"><div class="panel-head"><div><h2>Qual é o grau?</h2><p id="earContext"></p></div><span class="status-pill" id="earScore">0 / 0</span></div><div class="ear-display"><div id="earWave" class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><h2 id="earHeadline">Ouça e identifique</h2><p id="earFeedback" aria-live="polite">A primeira nota é a tônica. A segunda é o grau que você deve reconhecer.</p></div><div class="ear-buttons"><button class="primary" id="earPlay">▶ Ouvir desafio</button><button class="secondary" id="earRoot">Ouvir tônica</button></div><div id="earChoices" class="ear-choices"></div><button id="earNext" class="secondary full" hidden>Próximo desafio</button></section><div class="panel ear-tips"><h2>Como evoluir</h2><p>Comece cantando a tônica antes de responder. Repita o áudio até sentir a diferença entre os intervalos.</p><div class="lesson"><strong>1. Tônica</strong><p>O ponto de repouso da música.</p></div><div class="lesson"><strong>2. Quinta</strong><p>Uma referência estável que sustenta o acorde.</p></div><div class="lesson"><strong>3. Terça</strong><p>Identifica a sensação maior ou menor.</p></div><div class="lesson"><strong>4. Demais graus</strong><p>Depois reconheça a segunda, quarta, sexta e sétima, conforme a escala.</p></div><button class="secondary full" data-go="studio">Alterar tom ou escala</button></div></div></section>
+</main>
+<footer><span>BassLab Studio</span><span>Contrabaixo • Teoria musical • Prática consciente</span><span>v1.0</span></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<dialog id="exportDialog"><div class="dialog-head"><h2>Exportar frase</h2><button class="icon-button" data-close="exportDialog" aria-label="Fechar">×</button></div><p>Leve sua frase para estudar fora do BassLab.</p><pre id="exportPreview"></pre><div class="dialog-actions"><button class="secondary" id="copyTab">Copiar TAB</button><button class="secondary" id="downloadTab">Baixar .txt</button><button class="primary" id="downloadMidi">Baixar MIDI</button></div></dialog>
+<dialog id="helpDialog"><div class="dialog-head"><h2>Comece por aqui</h2><button class="icon-button" data-close="helpDialog" aria-label="Fechar">×</button></div><ol><li>Escolha o tom, a escala, o nível e o estilo.</li><li>Gere uma frase original. Ouça em loop, começando devagar.</li><li>Acompanhe o braço e a tablatura iluminados.</li><li>Use as setas para praticar cada nota. Leia a análise musical.</li><li>Salve as frases e trabalhe seu ouvido na aba Ouvido.</li></ol><p>O som é sintetizado no dispositivo. Coloque fones para ouvir bem as frequências graves.</p><button class="primary full" data-close="helpDialog">Vamos praticar</button></dialog>
+<script src="engine.js"></script><script src="app.js"></script>
+</body></html>
