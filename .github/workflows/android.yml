@@ -1,0 +1,79 @@
+name: BassLab Studio - APK Android
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'android/**'
+      - '.github/workflows/android.yml'
+      - 'index.html'
+      - 'styles.css'
+      - 'app.js'
+      - 'engine.js'
+      - 'icon.svg'
+      - 'manifest.webmanifest'
+      - 'sw.js'
+      - 'tests/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: basslab-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: Compilar e publicar APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Node.js para testes
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Testar motor de teoria
+        run: |
+          node --check app.js
+          node --check engine.js
+          node tests/theory.test.cjs
+      - name: Configurar Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Instalar SDK Android 35
+        run: |
+          SDK_MANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDK_MANAGER" ]; then SDK_MANAGER="$(command -v sdkmanager)"; fi
+          "$SDK_MANAGER" "platforms;android-35" "build-tools;35.0.0"
+      - name: Compilar APK instalável
+        run: gradle -p android --no-daemon :app:assembleDebug
+      - name: Validar assinatura e preparar APK
+        run: |
+          mkdir -p release
+          cp android/app/build/outputs/apk/debug/app-debug.apk release/BassLab-Studio.apk
+          "${ANDROID_HOME}/build-tools/35.0.0/apksigner" verify --verbose release/BassLab-Studio.apk
+          sha256sum release/BassLab-Studio.apk > release/BassLab-Studio.apk.sha256
+      - name: Guardar artefato no GitHub Actions
+        uses: actions/upload-artifact@v4
+        with:
+          name: BassLab-Studio-APK
+          path: release/BassLab-Studio.apk
+          if-no-files-found: error
+      - name: Publicar APK para download direto
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="android-v1.0.0-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" release/BassLab-Studio.apk release/BassLab-Studio.apk.sha256 \
+            --title "BassLab Studio 1.0.0 - Android" \
+            --notes "APK Android para uso pessoal, com todos os recursos do BassLab Studio e conteúdo incluído para uso offline. Assinatura de desenvolvimento. Não é uma publicação na Play Store." \
+            --target "$GITHUB_SHA" --latest
