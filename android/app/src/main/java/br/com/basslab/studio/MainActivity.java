@@ -16,6 +16,7 @@ import android.view.View;
 import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
+import android.webkit.ValueCallback;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -36,9 +37,11 @@ public final class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
     private static final String START = "https://" + HOST + "/assets/index.html";
     private static final int EXPORT_REQUEST = 701;
+    private static final int IMPORT_REQUEST = 702;
     private static final int MAX_EXPORT = 256 * 1024;
     private WebView webView;
     private byte[] pendingExport;
+    private ValueCallback<Uri[]> pendingImport;
 
     @Override public void onCreate(Bundle savedState) {
         super.onCreate(savedState);
@@ -69,7 +72,7 @@ public final class MainActivity extends Activity {
         s.setDatabaseEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(true);
         s.setAllowFileAccess(false);
-        s.setAllowContentAccess(false);
+        s.setAllowContentAccess(true); // Only the user-selected audio URI is granted by the Android document picker.
         s.setAllowFileAccessFromFileURLs(false);
         s.setAllowUniversalAccessFromFileURLs(false);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
@@ -97,7 +100,26 @@ public final class MainActivity extends Activity {
                 return !trusted(Uri.parse(url));
             }
         });
-        webView.setWebChromeClient(new WebChromeClient());
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onShowFileChooser(WebView view,
+                    ValueCallback<Uri[]> callback, FileChooserParams params) {
+                if (!trusted(Uri.parse(view.getUrl()))) return false;
+                if (pendingImport != null) pendingImport.onReceiveValue(null);
+                pendingImport = callback;
+                Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                intent.setType("audio/*");
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, false);
+                try { startActivityForResult(intent, IMPORT_REQUEST); }
+                catch (Exception ex) {
+                    pendingImport = null;
+                    callback.onReceiveValue(null);
+                    Toast.makeText(MainActivity.this, "Não foi possível abrir o seletor de áudio.", Toast.LENGTH_LONG).show();
+                }
+                return true;
+            }
+        });
         webView.addJavascriptInterface(new BassLabBridge(), "BassLabAndroid");
         if (savedState != null) {
             pendingExport = savedState.getByteArray("pendingExport");
@@ -157,6 +179,15 @@ public final class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == IMPORT_REQUEST) {
+            ValueCallback<Uri[]> callback = pendingImport;
+            pendingImport = null;
+            if (callback != null) {
+                Uri uri = resultCode == RESULT_OK && data != null ? data.getData() : null;
+                callback.onReceiveValue(uri != null && "content".equals(uri.getScheme()) ? new Uri[]{uri} : null);
+            }
+            return;
+        }
         if (requestCode != EXPORT_REQUEST) return;
         byte[] content = pendingExport;
         pendingExport = null;
@@ -186,7 +217,7 @@ public final class MainActivity extends Activity {
 
     @Override protected void onPause() {
         if (webView != null) {
-            webView.evaluateJavascript("document.getElementById('stop')?.click()", null);
+            webView.evaluateJavascript("window.BassSmart?.stop();document.getElementById('stop')?.click()", null);
             webView.onPause();
         }
         super.onPause();
@@ -198,6 +229,7 @@ public final class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        if (pendingImport != null) { pendingImport.onReceiveValue(null); pendingImport = null; }
         if (webView != null) {
             webView.removeJavascriptInterface("BassLabAndroid");
             webView.stopLoading();

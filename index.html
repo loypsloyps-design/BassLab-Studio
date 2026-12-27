@@ -11,7 +11,7 @@
 <body>
 <header class="topbar">
 <div class="brand"><div class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div><strong>BASS<span>LAB</span></strong><small>STUDIO</small></div></div>
-<nav aria-label="Navegação" class="nav"><button class="nav-btn active" data-page="studio"><span class="nav-icon">◉</span> Estúdio</button><button class="nav-btn" data-page="library"><span class="nav-icon">◇</span> Biblioteca <span id="favCount" class="nav-count">0</span></button><button class="nav-btn" data-page="theory"><span class="nav-icon">♬</span> Aprender</button><button class="nav-btn" data-page="ear"><span class="nav-icon">◈</span> Ouvido</button></nav>
+<nav aria-label="Navegação" class="nav"><button class="nav-btn active" data-page="studio"><span class="nav-icon">◉</span> Estúdio</button><button class="nav-btn" data-page="smart"><span class="nav-icon">✦</span> Música</button><button class="nav-btn" data-page="library"><span class="nav-icon">◇</span> Biblioteca <span id="favCount" class="nav-count">0</span></button><button class="nav-btn" data-page="theory"><span class="nav-icon">♬</span> Aprender</button><button class="nav-btn" data-page="ear"><span class="nav-icon">◈</span> Ouvido</button></nav>
 <div class="top-right"><span class="live-dot"></span><span>Áudio integrado</span><button class="icon-button" id="helpTop" aria-label="Ajuda" title="Como usar">?</button></div>
 </header>
 <main>
@@ -51,13 +51,55 @@
 <section class="panel detail-panel"><div class="panel-head"><div><h2>Estude nota por nota</h2><p>Som, grau, corda, casa e técnica.</p></div><span id="noteNumber" class="status-pill"></span></div><div id="noteDetail" class="note-detail"></div><div id="noteList" class="note-list"></div></section>
 </div></div>
 </section>
+<section id="smart" class="page" hidden>
+<div class="heading"><div><div class="eyebrow"><span class="line"></span> ANÁLISE DE TRECHOS</div><h1>Frases com <em>sua música.</em></h1><p>Importe o áudio, selecione um trecho e crie uma linha de baixo original que combine com a harmonia.</p></div><span class="status-pill"><span class="live-dot"></span> Processamento local</span></div>
+<div class="smart-grid">
+ <section class="panel smart-source">
+  <div class="panel-head"><div><h2>Importar música</h2><p>Escolha um arquivo MP3, WAV, M4A ou outro áudio compatível.</p></div></div>
+  <label class="audio-drop" for="audioFile"><span class="audio-drop-icon">♫</span><strong id="audioFileName">Selecionar arquivo de áudio</strong><span id="audioFileInfo">O áudio permanece no seu dispositivo.</span></label>
+  <input id="audioFile" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac" class="file-input">
+  <div class="smart-wave" id="waveContainer"><canvas id="songWave" aria-label="Forma de onda do áudio" role="img"></canvas><div id="waveEmpty">A forma de onda aparecerá aqui</div></div>
+  <div class="wave-times"><span>0:00</span><span id="songDuration">0:00</span></div>
+  <div class="field"><label for="songSeek">Início do trecho <strong id="seekLabel">0:00.0</strong></label><input id="songSeek" type="range" min="0" max="1" step=".1" value="0" disabled></div>
+  <div class="field two"><div><label for="segmentStart">Início (segundos)</label><input id="segmentStart" type="number" min="0" step=".1" value="0" disabled></div><div><label for="segmentLength">Duração da análise</label><select id="segmentLength" disabled><option value="8">8 segundos</option><option value="12">12 segundos</option><option value="16" selected>16 segundos</option><option value="24">24 segundos</option><option value="32">32 segundos</option><option value="45">45 segundos</option></select></div></div>
+  <div class="smart-row"><button class="secondary" id="previewSegment" disabled>▶ Ouvir trecho</button><button class="primary" id="analyzeAudio" disabled>✦ Analisar trecho</button></div>
+  <div id="analysisProgress" class="analysis-progress" hidden><progress id="analysisMeter" max="100" value="0"></progress><span id="analysisProgressText">Preparando análise...</span></div><p class="smart-status" id="audioStatus" role="status" aria-live="polite">Selecione um arquivo que você tenha autorização para usar.</p>
+ </section>
+ <section class="panel smart-result">
+  <div class="panel-head"><div><h2>Resultado da análise</h2><p>Estimativas que você pode corrigir antes de gerar a frase.</p></div></div>
+  <div id="smartEmpty" class="smart-empty"><span>♬</span><strong>Seu trecho, sua frase</strong><p>O BassLab identifica o centro tonal, o pulso e sugere acordes. Não copia a linha de baixo da gravação.</p></div>
+  <div id="smartConfig" hidden>
+   <div class="metric-grid"><div class="smart-metric"><span>Tom sugerido</span><strong id="foundKey">—</strong><small id="keyConfidence">—</small></div><div class="smart-metric"><span>Tempo sugerido</span><strong id="foundBpm">—</strong><small id="bpmConfidence">—</small></div></div>
+   <div class="field two"><div><label for="smartKey">Tom da frase</label><select id="smartKey"></select></div><div><label for="smartScale">Escala</label><select id="smartScale"></select></div></div>
+   <div class="field two"><div><label for="smartBpm">BPM (ajustável)</label><input id="smartBpm" type="number" min="40" max="200" value="100"></div><div><label for="phraseStart">Início da frase (s)</label><input id="phraseStart" type="number" min="0" step=".05" value="0"></div></div>
+   <div class="field two"><div><label for="smartBars">Compassos (4/4)</label><select id="smartBars"><option value="1">1 compasso</option><option value="2" selected>2 compassos</option><option value="4">4 compassos</option><option value="8">8 compassos</option></select></div><div><label for="smartStyle">Estilo</label><select id="smartStyle"></select></div></div>
+   <div class="field two"><div><label for="smartLevel">Nível</label><select id="smartLevel"></select></div><div><label for="smartTechnique">Articulação</label><select id="smartTechnique"><option value="auto">Automática</option><option value="clean">Notas limpas</option><option value="slide">Slide</option><option value="legato">Hammer / pull</option><option value="ghost">Ghost notes</option><option value="slap">Slap / pop</option></select></div></div>
+   <div class="chord-head"><strong>Acordes por compasso</strong><button class="secondary compact" id="detectChords">Reanalisar</button></div><div id="smartChords" class="smart-chords"></div><p class="hint">A sugestão considera um acorde por compasso em 4/4. Se necessário, ajuste cada acorde e o início do compasso.</p>
+   <button class="primary full" id="smartGenerate">✦ Criar frase para este trecho</button>
+   <p id="smartConfigStatus" class="smart-status" role="status" aria-live="polite"></p>
+  </div>
+ </section>
+ <section class="panel smart-player" id="smartPlayer" hidden>
+   <div class="panel-head"><div><h2>Frase sobre a música</h2><p id="smartPhraseTitle">Frase original</p></div><button class="secondary compact" id="smartRegenerate">Gerar outra</button></div>
+   <div id="smartSummary" class="phrase-meta"></div>
+   <div id="smartNotes" class="smart-note-row"></div>
+   <div class="progress-line"><div id="smartProgress"></div></div>
+   <div class="smart-row smart-play-buttons"><button class="secondary" id="playOnlyMusic">▶ Música</button><button class="secondary" id="playOnlyBass">▶ Baixo</button><button class="primary" id="playTogether">▶ Juntos</button><button class="secondary" id="smartStop">■ Parar</button></div>
+   <div class="smart-mix"><div class="field"><label for="musicMix">Volume da música</label><input id="musicMix" type="range" min="0" max="100" value="65"></div><div class="field"><label for="bassMix">Volume da frase</label><input id="bassMix" type="range" min="0" max="100" value="80"></div><button class="toggle" id="smartLoop" aria-pressed="true">↻ Loop</button></div>
+   <p id="smartPlayStatus" class="smart-status" aria-live="polite">Ouça separado ou junto com o trecho.</p>
+   <div class="smart-row"><button class="secondary" id="smartExport">↓ Baixar TAB / MIDI</button><button class="primary" id="smartOpenStudio">Ver braço e tablatura</button></div>
+   <p class="hint">Abra a frase no estúdio original para estudar cada nota, salvar na biblioteca e exportar.</p>
+ </section>
+</div>
+</section>
+
 <section id="library" class="page" hidden><div class="heading"><div><div class="eyebrow"><span class="line"></span> SUA COLEÇÃO</div><h1>Biblioteca de <em>frases.</em></h1><p>Revise suas favoritas e o histórico desta sessão.</p></div><button class="primary" data-go="studio">Voltar ao estúdio</button></div><div class="panel"><div class="panel-head"><div><h2>Favoritas</h2><p>Salvas neste navegador.</p></div><span id="libraryCount" class="status-pill"></span></div><div id="favoritesList" class="library-grid"></div></div><div class="panel history-panel"><div class="panel-head"><div><h2>Histórico</h2><p>As últimas frases que você gerou.</p></div></div><div id="historyList" class="library-grid"></div></div></section>
 <section id="theory" class="page" hidden><div class="heading"><div><div class="eyebrow"><span class="line"></span> MÚSICA SEM DECOREBA</div><h1>Entenda a <em>música.</em></h1><p>Construa seu vocabulário no baixo e aprenda a criar suas próprias frases.</p></div></div><div id="theoryContent" class="theory-grid"></div></section>
 <section id="ear" class="page" hidden><div class="heading"><div><div class="eyebrow"><span class="line"></span> TREINAMENTO AUDITIVO</div><h1>Treine seu <em>ouvido.</em></h1><p>Reconheça os graus da escala ouvindo a tônica e uma nota-alvo.</p></div></div><div class="ear-layout"><section class="panel ear-main"><div class="panel-head"><div><h2>Qual é o grau?</h2><p id="earContext"></p></div><span class="status-pill" id="earScore">0 / 0</span></div><div class="ear-display"><div id="earWave" class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><h2 id="earHeadline">Ouça e identifique</h2><p id="earFeedback" aria-live="polite">A primeira nota é a tônica. A segunda é o grau que você deve reconhecer.</p></div><div class="ear-buttons"><button class="primary" id="earPlay">▶ Ouvir desafio</button><button class="secondary" id="earRoot">Ouvir tônica</button></div><div id="earChoices" class="ear-choices"></div><button id="earNext" class="secondary full" hidden>Próximo desafio</button></section><div class="panel ear-tips"><h2>Como evoluir</h2><p>Comece cantando a tônica antes de responder. Repita o áudio até sentir a diferença entre os intervalos.</p><div class="lesson"><strong>1. Tônica</strong><p>O ponto de repouso da música.</p></div><div class="lesson"><strong>2. Quinta</strong><p>Uma referência estável que sustenta o acorde.</p></div><div class="lesson"><strong>3. Terça</strong><p>Identifica a sensação maior ou menor.</p></div><div class="lesson"><strong>4. Demais graus</strong><p>Depois reconheça a segunda, quarta, sexta e sétima, conforme a escala.</p></div><button class="secondary full" data-go="studio">Alterar tom ou escala</button></div></div></section>
 </main>
-<footer><span>BassLab Studio</span><span>Contrabaixo • Teoria musical • Prática consciente</span><span>v1.0</span></footer>
+<footer><span>BassLab Studio</span><span>Contrabaixo • Teoria musical • Prática consciente</span><span>v1.1</span></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <dialog id="exportDialog"><div class="dialog-head"><h2>Exportar frase</h2><button class="icon-button" data-close="exportDialog" aria-label="Fechar">×</button></div><p>Leve sua frase para estudar fora do BassLab.</p><pre id="exportPreview"></pre><div class="dialog-actions"><button class="secondary" id="copyTab">Copiar TAB</button><button class="secondary" id="downloadTab">Baixar .txt</button><button class="primary" id="downloadMidi">Baixar MIDI</button></div></dialog>
 <dialog id="helpDialog"><div class="dialog-head"><h2>Comece por aqui</h2><button class="icon-button" data-close="helpDialog" aria-label="Fechar">×</button></div><ol><li>Escolha o tom, a escala, o nível e o estilo.</li><li>Gere uma frase original. Ouça em loop, começando devagar.</li><li>Acompanhe o braço e a tablatura iluminados.</li><li>Use as setas para praticar cada nota. Leia a análise musical.</li><li>Salve as frases e trabalhe seu ouvido na aba Ouvido.</li></ol><p>O som é sintetizado no dispositivo. Coloque fones para ouvir bem as frequências graves.</p><button class="primary full" data-close="helpDialog">Vamos praticar</button></dialog>
-<script src="engine.js"></script><script src="app.js"></script>
+<script src="engine.js"></script><script src="app.js"></script><script src="audio-analysis.js"></script><script src="smart.js"></script>
 </body></html>

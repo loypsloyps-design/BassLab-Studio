@@ -1,0 +1,9 @@
+const assert=require('node:assert/strict'),A=require('../audio-analysis.js'),E=require('../engine.js');
+const sr=A.RATE;
+function audio(pitches,bpm=100,seconds=12){const buf=new Float32Array(sr*seconds),period=60/bpm;for(let i=0;i<buf.length;i++){const t=i/sr,beat=t%period,env=.6+.4*Math.exp(-beat*15),chord=pitches[Math.min(pitches.length-1,Math.floor(t/(4*period)))];buf[i]=chord.reduce((a,n)=>a+Math.sin(2*Math.PI*440*2**((n-69)/12)*t)*.07,0)*env+.1*Math.sin(2*Math.PI*90*t)*Math.exp(-beat*30);}return buf;}
+for(const [p,root,mode,expected] of [[[48,52,55],0,'major','C'],[[45,48,52],9,'minor','Am'],[[50,54,57],2,'major','D']]){const r=A.analyze(audio([p]));assert.equal(r.key.root,root);assert.equal(r.key.mode,mode);assert(Math.abs(r.tempo.bpm-100)<=3);assert(A.bars(r,0,100,4,r.key).every(c=>c.label===expected));}
+const series=[[48,52,55],[53,57,60],[55,59,62],[48,52,55]],r=A.analyze(audio(series,100,9.6));const chords=A.bars(r,0,100,4,{root:0,mode:'major'});assert.deepEqual(chords.map(c=>c.label),['C','F','G','C']);
+for(const level of Object.keys(E.LEVELS))for(const style of Object.keys(E.STYLES))for(let i=0;i<7;i++){const p=E.generate({key:'C',scale:'majorPent',level,style,bars:4,strings:i%2?4:5,bpm:100,progression:'custom',customHarmony:chords});assert.deepEqual(p.harmony.map(c=>c.root),[0,5,7,0]);assert.equal(p.events.reduce((s,e)=>s+e.duration,0),64);for(const e of p.events.filter(e=>!e.rest)){assert(E.SCALE.majorPent.steps.includes(E.mod(e.midi)));assert.equal(E.TUNINGS[p.options.strings][e.string].midi+e.fret,e.midi);}assert(p.harmony.at(-1).pitches.includes(E.mod(p.events.at(-1).midi)));}
+assert.throws(()=>A.analyze(new Float32Array(sr*4)),/silencioso/);
+assert.equal(A.resample([new Float32Array(44100*4)],44100,1,3).length,sr*2);
+console.log('Análise: tonalidades maior/menor, tempo, acordes por compasso, silêncio, reamostragem e 196 frases harmônicas validadas.');

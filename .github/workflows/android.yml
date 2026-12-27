@@ -10,6 +10,9 @@ on:
       - 'styles.css'
       - 'app.js'
       - 'engine.js'
+      - 'smart.js'
+      - 'audio-analysis.js'
+      - 'audio-worker.js'
       - 'icon.svg'
       - 'manifest.webmanifest'
       - 'sw.js'
@@ -44,7 +47,16 @@ jobs:
         run: |
           node --check app.js
           node --check engine.js
+          node --check smart.js
+          node --check audio-analysis.js
+          node --check audio-worker.js
           node tests/theory.test.cjs
+          node tests/audio-analysis.test.cjs
+      - name: Testar interface Android em viewport móvel
+        run: |
+          npm install --no-save --no-package-lock playwright@1.51.1
+          npx playwright install chromium
+          node tests/smart-browser.test.cjs
       - name: Configurar Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
         with:
@@ -72,8 +84,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="android-v1.0.0-${GITHUB_RUN_NUMBER}"
+          TAG="android-v1.1.0-${GITHUB_RUN_NUMBER}"
           gh release create "$TAG" release/BassLab-Studio.apk release/BassLab-Studio.apk.sha256 \
-            --title "BassLab Studio 1.0.0 - Android" \
-            --notes "APK Android para uso pessoal, com todos os recursos do BassLab Studio e conteúdo incluído para uso offline. Assinatura de desenvolvimento. Não é uma publicação na Play Store." \
+            --title "BassLab Studio 1.1.0 - Android" \
+            --notes "APK Android para uso pessoal, com o novo modo Música: importação de áudio, estimativa de tom, BPM e acordes, criação e reprodução de frases originais sobre o trecho. Conteúdo e análise locais, offline. Assinatura de desenvolvimento. Não é uma publicação na Play Store." \
             --target "$GITHUB_SHA" --latest

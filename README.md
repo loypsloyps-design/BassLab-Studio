@@ -34,3 +34,9 @@ O projeto Android inclui os mesmos arquivos web, de forma local e offline, num a
 - Compatibilidade: Android 6.0+ com Android System WebView atualizado.
 - Para compilar localmente: JDK 17, Gradle 8.9, Android SDK 35; execute `gradle -p android :app:assembleDebug` na raiz.
 - APK com assinatura de desenvolvimento, para instalação pessoal. Uma assinatura de distribuição permanente deverá ser configurada para atualizações compatíveis entre diferentes ambientes de build ou para publicação na Play Store.
+
+## Modo Música (v1.1)
+
+A aba **Música** permite importar um arquivo de áudio autorizado (MP3, WAV, M4A e formatos suportados pelo navegador), selecionar um trecho de 3 a 45 segundos, estimar tom, BPM e acordes, corrigir manualmente os parâmetros, e gerar uma frase original sobre a harmonia. É possível ouvir o trecho, o contrabaixo sintetizado ou ambos, ajustar a mixagem e abrir a frase no Estúdio para ver o braço, salvar e exportar. A análise é local, sem envio de áudio ou download de conteúdo por links.
+
+A análise de gravações polifônicas é aproximada: assume compasso 4/4 e um acorde por compasso, sem separar instrumentos ou reproduzir a linha de baixo original. Ajuste o início, BPM e acordes quando a estimativa não se encaixar. As frases são criadas por regras de escala e harmonia, não copiadas do áudio.
