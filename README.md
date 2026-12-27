@@ -23,3 +23,14 @@ Abra `index.html` no navegador para uso local, ou sirva a pasta do repositório 
 - `sw.js`, `manifest.webmanifest`, `icon.svg`: PWA e cache
 
 O conteúdo musical é criado pela lógica de exercícios, não extraído de gravações ou repertório protegido.
+
+
+## Aplicativo Android (APK)
+
+O projeto Android inclui os mesmos arquivos web, de forma local e offline, num aplicativo instalável com nome e ícone próprios. A exportação de tablatura e MIDI usa o seletor de arquivos nativo do Android.
+
+- **Download:** [Releases](https://github.com/loypsloyps-design/BassLab-Studio/releases) — arquivo `BassLab-Studio.apk`.
+- **Build automático:** [Actions](https://github.com/loypsloyps-design/BassLab-Studio/actions/workflows/android.yml). O fluxo testa a teoria, compila o APK, verifica sua assinatura e publica o arquivo em Releases.
+- Compatibilidade: Android 6.0+ com Android System WebView atualizado.
+- Para compilar localmente: JDK 17, Gradle 8.9, Android SDK 35; execute `gradle -p android :app:assembleDebug` na raiz.
+- APK com assinatura de desenvolvimento, para instalação pessoal. Uma assinatura de distribuição permanente deverá ser configurada para atualizações compatíveis entre diferentes ambientes de build ou para publicação na Play Store.
